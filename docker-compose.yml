@@ -1,0 +1,13 @@
+version: '3.8'
+
+services:
+  livekit:
+    image: livekit/livekit-server:latest
+    ports:
+      - '7880:7880'
+      - '7881:7881'
+      - '7882:7882/udp'
+    environment:
+      - 'LIVEKIT_KEYS=devkey: secret'
+      - LIVEKIT_KEYS_API_KEY=devkey
+      - LIVEKIT_KEYS_API_SECRET=secret
