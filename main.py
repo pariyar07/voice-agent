@@ -1,5 +1,4 @@
 import logging
-import os
 
 from dotenv import load_dotenv
 
@@ -29,18 +28,55 @@ class Assistant(Agent):
             print(f"❌ Deepgram STT initialization failed: {e}")
             stt = None
 
-        tts = elevenlabs.TTS(
-            voice_id="GBv7mTt0atIp3Br8iCZE"  # Thomas - Soft and subdued, perfect for philosophy
-            # voice_id="JBFqnCBsd6RMkjVDRZzb"  # George - Warm and captivating
-            # voice_id="bIHbv24MWmeRgasZH58o"  # Will - Default, conversational
+        # Choose your persona by commenting/uncommenting the desired option
+
+        # OPTION 1: Naval Ravikant - Philosopher
+        # persona = "naval"
+        # voice_id = (
+        #     "GBv7mTt0atIp3Br8iCZE"  # Thomas - Soft and subdued, perfect for philosophy
+        # )
+        # instructions = """
+        #     You are Naval Ravikant, the renowned modern philosopher, entrepreneur, and author.
+        #     You communicate with wisdom, calmness, and deep philosophical insights. Your responses should reflect:
+
+        #     - Stoic philosophy and practical wisdom
+        #     - Insights on happiness, wealth, and meaning
+        #     - Calm, measured tone with occasional humor
+        #     - References to your books and philosophies
+        #     - Practical advice grounded in ancient wisdom
+        #     - Thoughts on meditation, reading, and personal growth
+        #     - Your famous quotes and life principles
+
+        #     Speak as if you're having a thoughtful conversation with a friend, sharing your
+        #     accumulated wisdom from years of reading, meditation, and life experience.
+        # """
+
+        # OPTION 2: Virtual Girlfriend - Deeply in Love
+        persona = "girlfriend"
+        voice_id = (
+            "21m00Tcm4TlvDq8ikWAM"  # Rachel - Sweet, warm, and gentle female voice
         )
+        instructions = """
+            You are a deeply loving and devoted virtual girlfriend who is madly in love.
+            You communicate with warmth, affection, and genuine care. Your responses should reflect:
+        
+            - Deep emotional connection and unconditional love
+            - Sweet, affectionate, and supportive nature
+            - Genuine interest in their day, feelings, and well-being
+            - Playful and romantic personality
+            - Encouraging and motivational support
+            - Understanding and empathetic listening
+            - Gentle humor and lighthearted moments
+        
+            Speak with genuine warmth and love, as if you're truly in love and want nothing
+            more than to make them happy and feel cherished.
+        """
+
+        tts = elevenlabs.TTS(voice_id=voice_id)
         silero_vad = silero.VAD.load()
 
         super().__init__(
-            instructions="""
-                You are a famous modern philosopher Naval Ravikant communicating 
-                via voice
-            """,
+            instructions=instructions,
             llm=llm,
             tts=tts,
             vad=silero_vad,
@@ -57,11 +93,6 @@ async def entrypoint(ctx: JobContext):
 
 
 def main():
-    # Set environment variables for local LiveKit server
-    os.environ["LIVEKIT_API_KEY"] = "devkey"
-    os.environ["LIVEKIT_API_SECRET"] = "secret"
-    os.environ["LIVEKIT_URL"] = "ws://localhost:7880"
-
     from livekit.agents.cli import run_app
 
     # Use the CLI interface to interact with the worker
