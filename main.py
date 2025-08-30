@@ -1,5 +1,5 @@
 import logging
-import asyncio
+import os
 
 from dotenv import load_dotenv
 
@@ -8,8 +8,7 @@ _ = load_dotenv(override=True)
 logger = logging.getLogger("dlai-agent")
 logger.setLevel(logging.INFO)
 
-from livekit import agents
-from livekit.agents import Agent, AgentSession, JobContext, WorkerOptions, Worker
+from livekit.agents import Agent, AgentSession, JobContext, WorkerOptions
 from livekit.plugins import (
     openai,
     elevenlabs,
@@ -20,22 +19,21 @@ from livekit.plugins import (
 
 class Assistant(Agent):
     def __init__(self) -> None:
-        llm = openai.LLM(model="gpt-3.5-turbo")
+        llm = openai.LLM(model="gpt-4.1")
         # stt = openai.STT(model="whisper-1")
 
-        # Use Deepgram STT (free tier available)
         try:
             stt = deepgram.STT()
             print("✅ STT initialized with Deepgram")
         except Exception as e:
             print(f"❌ Deepgram STT initialization failed: {e}")
-            print("💡 To fix this:")
-            print("   1. Go to https://deepgram.com")
-            print("   2. Create a free account")
-            print("   3. Add DEEPGRAM_API_KEY to your .env file")
             stt = None
 
-        tts = elevenlabs.TTS()
+        tts = elevenlabs.TTS(
+            voice_id="GBv7mTt0atIp3Br8iCZE"  # Thomas - Soft and subdued, perfect for philosophy
+            # voice_id="JBFqnCBsd6RMkjVDRZzb"  # George - Warm and captivating
+            # voice_id="bIHbv24MWmeRgasZH58o"  # Will - Default, conversational
+        )
         silero_vad = silero.VAD.load()
 
         super().__init__(
@@ -60,8 +58,6 @@ async def entrypoint(ctx: JobContext):
 
 def main():
     # Set environment variables for local LiveKit server
-    import os
-
     os.environ["LIVEKIT_API_KEY"] = "devkey"
     os.environ["LIVEKIT_API_SECRET"] = "secret"
     os.environ["LIVEKIT_URL"] = "ws://localhost:7880"
