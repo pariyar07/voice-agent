@@ -1,155 +1,209 @@
-# Voice Agent
+# AI Therapist
 
-A voice agent using LiveKit, Azure OpenAI (or OpenAI), Deepgram, and ElevenLabs with configurable personas.
+A phone-accessible AI therapist that provides therapeutic conversations using CBT (Cognitive Behavioral Therapy) and Active Listening techniques. Users can call a phone number and have supportive conversations with an AI therapist.
 
-## Prerequisites
+## Features
+
+- **Phone Access**: Call via Twilio phone number for voice therapy sessions
+- **WebRTC Support**: Browser-based voice sessions via LiveKit
+- **Therapeutic Approach**: CBT + Active Listening techniques
+- **Crisis Detection**: Automatic escalation to 988 Suicide & Crisis Lifeline
+- **Session Management**: 30-minute sessions with time warnings
+- **Dual Voices**: Male and female therapist voices (randomly assigned)
+- **Full AI Disclosure**: Transparent about being an AI at session start
+- **Modular Architecture**: Ready for V2 features (RAG memory, analytics, HIPAA compliance)
+
+## Quick Start
+
+### Prerequisites
 
 - Python 3.12+
-- Docker
-- Docker Compose
-- `uv` package manager (install from [uv.pm](https://github.com/astral-sh/uv))
-- Azure OpenAI credentials OR OpenAI API key
-- ElevenLabs API key
-- Deepgram API key (optional, for STT)
+- Docker & Docker Compose
+- [uv](https://github.com/astral-sh/uv) package manager
+- API keys for: Azure OpenAI, ElevenLabs, Deepgram
+- (Optional) Twilio account for phone calls
 
-## Setup
-
-1. **Install dependencies:**
-
-   ```bash
-   uv sync
-   ```
-
-2. **Create a `.env` file with your configuration:**
-
-   **For Azure OpenAI:**
-
-   ```bash
-   # Azure OpenAI Configuration
-   AZURE_RESOURCE=your-azure-resource-name
-   AZURE_API_KEY=your_azure_api_key_here
-   AZURE_DEPLOYMENT=your-deployment-name
-   AZURE_API_VERSION=2024-12-01-preview
-
-   # Persona Selection (optional, defaults to "girlfriend")
-   PERSONA=philosopher
-   # or
-   PERSONA=girlfriend
-
-   # Other API Keys
-   ELEVENLABS_API_KEY=your_elevenlabs_api_key_here
-   DEEPGRAM_API_KEY=your_deepgram_api_key_here
-   ```
-
-   **For OpenAI (if not using Azure):**
-
-   ```bash
-   OPENAI_API_KEY=your_openai_api_key_here
-   OPENAI_MODEL=gpt-4o
-
-   # Persona Selection
-   PERSONA=philosopher
-   # or
-   PERSONA=girlfriend
-
-   # Other API Keys
-   ELEVENLABS_API_KEY=your_elevenlabs_api_key_here
-   DEEPGRAM_API_KEY=your_deepgram_api_key_here
-   ```
-
-## Running the Agent
-
-### Quick Start (Recommended)
-
-Use the `start.sh` script which automatically:
-
-- Checks if LiveKit is already running (skips if it is)
-- Starts LiveKit server if needed
-- Runs the voice agent
+### 1. Clone and Install
 
 ```bash
-chmod +x start.sh
-./start.sh
+git clone <repository-url>
+cd voice-agent
+
+# Install dependencies
+uv sync
 ```
 
-### Manual Start
+### 2. Configure Environment
 
-1. **Start the LiveKit server:**
+```bash
+cp .env.example .env
+# Edit .env with your API keys
+```
 
-   ```bash
-   docker-compose up -d
-   ```
+**Required API Keys:**
 
-2. **Run the voice agent:**
+| Service | Purpose | Get it from |
+|---------|---------|-------------|
+| Azure OpenAI | LLM responses | [Azure Portal](https://portal.azure.com) |
+| ElevenLabs | Text-to-Speech | [elevenlabs.io](https://elevenlabs.io) |
+| Deepgram | Speech-to-Text | [deepgram.com](https://deepgram.com) |
+| Twilio | Phone calls | [twilio.com](https://twilio.com) |
 
-   ```bash
-   uv run python main.py console
-   ```
+### 3. Run (WebRTC Mode)
 
-   Or if you prefer to activate the virtual environment manually:
+```bash
+# Start LiveKit server
+docker-compose up livekit -d
 
-   ```bash
-   source .venv/bin/activate
-   python main.py console
-   ```
+# Run the agent
+uv run python livekit_main.py console
+```
+
+### 4. Run (Phone Mode)
+
+```bash
+# Start all services
+docker-compose up -d
+
+# Or run Twilio server directly
+uv run python twilio_main.py
+```
+
+See [docs/TWILIO_SETUP.md](docs/TWILIO_SETUP.md) for phone configuration.
+
+## Architecture
+
+```
+voice-agent/
+├── src/
+│   ├── core/                    # Business logic
+│   │   ├── agent.py             # TherapistAgent (CBT + crisis detection)
+│   │   ├── persona.py           # YAML-based persona loading
+│   │   ├── session.py           # 30-min session management
+│   │   └── services/            # LLM, TTS, STT abstractions
+│   │
+│   ├── channels/                # Communication adapters
+│   │   ├── livekit/             # WebRTC adapter
+│   │   └── twilio/              # Phone/SIP adapter
+│   │
+│   ├── infrastructure/          # Config, logging
+│   └── extensions/              # V2 stubs (memory, analytics)
+│
+├── config/
+│   ├── personas/therapist.yaml  # Therapist personality & behavior
+│   └── voices/                  # Voice configurations
+│
+├── main.py                      # Backward-compatible entry
+├── livekit_main.py              # LiveKit service
+└── twilio_main.py               # Twilio phone service
+```
+
+## Documentation
+
+| Document | Description |
+|----------|-------------|
+| [Getting Started](docs/GETTING_STARTED.md) | Detailed setup guide |
+| [Twilio Setup](docs/TWILIO_SETUP.md) | Phone number configuration |
+| [Production Deployment](docs/PRODUCTION.md) | Docker, HTTPS, scaling |
+| [Configuration](docs/CONFIGURATION.md) | All environment variables |
+| [Architecture](docs/ARCHITECTURE.md) | System design overview |
 
 ## Personas
 
-The agent supports multiple personas that can be configured via environment variable or code:
+### Therapist (Default)
 
-- **Philosopher** (`philosopher`): Naval Ravikant-inspired persona with wisdom and stoic philosophy
-- **Girlfriend** (`girlfriend`): Loving and affectionate virtual girlfriend persona
-
-### Selecting a Persona
-
-**Via environment variable:**
-
-```bash
-# In .env file
-PERSONA=philosopher
-```
-
-**Via code:**
-
-```python
-agent = Assistant(persona="girlfriend")
-```
-
-If no persona is specified, it defaults to "girlfriend".
-
-## How to Use
-
-1. Run the start script: `./start.sh`
-2. The console interface will start
-3. Press `[Ctrl+B]` to toggle between Text/Audio mode
-4. Start speaking or typing to interact with the agent
-5. Press `[Q]` to quit
-
-## Stopping the Server
+CBT-focused AI therapist with:
+- Active listening and reflection
+- Cognitive reframing techniques
+- Crisis keyword detection
+- Session time management
 
 ```bash
-docker-compose down
+PERSONA=therapist  # or set in .env
 ```
 
-## Configuration
+### Legacy Personas
 
-### Environment Variables
+For backward compatibility:
+- `philosopher` - Naval Ravikant-style wisdom
+- `girlfriend` - Affectionate companion
 
-| Variable             | Description                                    | Required                 | Default              |
-| -------------------- | ---------------------------------------------- | ------------------------ | -------------------- |
-| `AZURE_RESOURCE`     | Azure OpenAI resource name                     | Yes (if using Azure)     | -                    |
-| `AZURE_API_KEY`      | Azure OpenAI API key                           | Yes (if using Azure)     | -                    |
-| `AZURE_DEPLOYMENT`   | Azure OpenAI deployment name                   | Yes (if using Azure)     | -                    |
-| `AZURE_API_VERSION`  | Azure OpenAI API version                       | No                       | `2024-12-01-preview` |
-| `OPENAI_API_KEY`     | OpenAI API key                                 | Yes (if not using Azure) | -                    |
-| `OPENAI_MODEL`       | OpenAI model name                              | No                       | `gpt-4o`             |
-| `PERSONA`            | Persona to use (`philosopher` or `girlfriend`) | No                       | `girlfriend`         |
-| `ELEVENLABS_API_KEY` | ElevenLabs API key for TTS                     | Yes                      | -                    |
-| `DEEPGRAM_API_KEY`   | Deepgram API key for STT                       | No                       | -                    |
+## Development
+
+```bash
+# Install dev dependencies
+uv sync --all-extras
+
+# Run tests
+uv run pytest
+
+# Type checking
+uv run mypy src/
+
+# Linting
+uv run ruff check src/
+```
+
+## Deployment
+
+### Docker (Recommended)
+
+```bash
+# Build and run all services
+docker-compose up -d
+
+# View logs
+docker-compose logs -f twilio-server
+```
+
+### Production Checklist
+
+- [ ] Enable HTTPS (see nginx config in `docker/`)
+- [ ] Set `LOG_LEVEL=WARNING` in production
+- [ ] Configure Twilio signature validation
+- [ ] Set up monitoring and alerting
+- [ ] Review crisis response workflow
+- [ ] Test with real phone calls
+
+## Security & Compliance
+
+### Current (V1)
+- Full AI disclosure at conversation start
+- Crisis detection with 988 escalation
+- No conversation storage (privacy by default)
+- Twilio signature validation (optional)
+
+### Planned (V2)
+- HIPAA-compliant audit logging
+- Encrypted conversation storage
+- Consent management
+- Data retention policies
 
 ## Troubleshooting
 
-- **ModuleNotFoundError**: Make sure you've run `uv sync` and are using `uv run` or have activated the virtual environment
-- **Docker errors**: Ensure Docker is running and ports 7880, 7881, and 7882 are available
-- **API key errors**: Verify your API keys are correct in the `.env` file
-- **LiveKit already running**: The `start.sh` script will detect and skip starting LiveKit if it's already running
+| Issue | Solution |
+|-------|----------|
+| `ModuleNotFoundError` | Run `uv sync` to install dependencies |
+| Docker port conflicts | Check if ports 7880, 8000 are available |
+| No audio in browser | Ensure microphone permissions granted |
+| Twilio webhook errors | Verify ngrok URL is configured correctly |
+| Crisis detection not working | Check `crisis_keywords` in therapist.yaml |
+
+## Contributing
+
+1. Fork the repository
+2. Create a feature branch
+3. Run tests: `uv run pytest`
+4. Submit a pull request
+
+## License
+
+[MIT License](LICENSE)
+
+## Disclaimer
+
+This AI therapist is for educational and supportive purposes only. It is **not** a replacement for professional mental health care. If you are in crisis, please contact:
+
+- **988 Suicide & Crisis Lifeline**: Call or text 988
+- **Crisis Text Line**: Text HOME to 741741
+- **Emergency Services**: Call 911

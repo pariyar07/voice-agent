@@ -205,3 +205,65 @@ cython_debug/
 marimo/_static/
 marimo/_lsp/
 __marimo__/
+
+# =============================================================================
+# Project-specific
+# =============================================================================
+
+# SSL/TLS certificates
+certs/
+*.pem
+*.crt
+*.key
+
+# Application logs
+logs/
+*.log
+
+# Session recordings (if implemented)
+recordings/
+
+# Local configuration overrides
+*.local.yaml
+*.local.yml
+
+# Database files
+*.db
+*.sqlite
+
+# Temporary files
+tmp/
+temp/
+.tmp/
+
+# IDE/Editor
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+
+# macOS
+.DS_Store
+.AppleDouble
+.LSOverride
+
+# Windows
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+
+# ngrok
+ngrok.yml
+
+# Docker
+docker-compose.override.yml
+docker-compose.*.yml
+!docker-compose.yml
+
+# Secrets (extra safety)
+secrets/
+.secrets/
+*.secret
+credentials.json
+service-account.json

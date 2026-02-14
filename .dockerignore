@@ -1,0 +1,58 @@
+# Git
+.git
+.gitignore
+
+# Python
+__pycache__
+*.py[cod]
+*$py.class
+.venv
+venv
+env
+.pytest_cache
+.mypy_cache
+.ruff_cache
+htmlcov
+.coverage
+*.egg-info
+
+# IDE
+.idea
+.vscode
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Project
+*.md
+!README.md
+docs/
+tests/
+Makefile
+CONTRIBUTING.md
+LICENSE
+
+# Environment
+.env
+.env.*
+!.env.example
+
+# Development
+*.log
+logs/
+tmp/
+temp/
+
+# Secrets
+certs/
+*.pem
+*.key
+secrets/
+credentials.json
+
+# Docker
+docker-compose*.yml
+!docker-compose.yml

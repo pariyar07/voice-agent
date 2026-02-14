@@ -1,0 +1,40 @@
+# ElevenLabs voice configurations for therapist
+# Selected for calm, warm voices suitable for therapeutic conversations
+
+voices:
+  male:
+    name: "Dr. Michael"
+    elevenlabs_voice_id: "pNInz6obpgDQGcFmaJgB"  # Adam - warm, reassuring male
+    description: "Calm, warm male voice with a reassuring quality"
+    settings:
+      stability: 0.75
+      similarity_boost: 0.75
+      style: 0.0
+      use_speaker_boost: true
+
+  female:
+    name: "Dr. Sarah"
+    elevenlabs_voice_id: "EXAVITQu4vr4xnSDxMaL"  # Bella - calm, supportive female
+    description: "Gentle, empathetic female voice with a calming presence"
+    settings:
+      stability: 0.75
+      similarity_boost: 0.75
+      style: 0.0
+      use_speaker_boost: true
+
+# Alternative voices to consider:
+# Male options:
+#   - pNInz6obpgDQGcFmaJgB (Adam) - Professional, warm male
+#   - TX3LPaxmHKxFdv7VOQHJ (Liam) - Gentle, thoughtful male
+#   - VR6AewLTigWG4xSOukaG (Arnold) - Deep, calming male
+#
+# Female options:
+#   - EXAVITQu4vr4xnSDxMaL (Bella) - Soft, nurturing female
+#   - jsCqWAovK2LkecY7zXl4 (Freya) - Mature, calming female
+#   - MF3mGyEYCl7XYWbV9V6O (Elli) - Warm, supportive female
+#
+# Voice settings guide:
+#   - stability: Higher (0.7-0.9) for more consistent, calm delivery
+#   - similarity_boost: Higher preserves voice character
+#   - style: Lower (0.0) for neutral therapeutic tone
+#   - use_speaker_boost: True for clearer voice quality
